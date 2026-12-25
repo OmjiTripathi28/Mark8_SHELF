@@ -2,7 +2,7 @@ from bs4 import BeautifulSoup
 from pathlib import Path
 import json
 from datetime import datetime
-
+from urllib.parse import urljoin
 
 file_path = Path(__file__).resolve().parent.parent / "data" / "boat.html"
 
@@ -51,4 +51,50 @@ product["last_updated"] = datetime.fromtimestamp(
     file_path.stat().st_mtime
 ).astimezone().isoformat(timespec="seconds")
 
-print(json.dumps(product, indent=4))
+from urllib.parse import urljoin
+
+rating = soup.select_one(".rating__stars[data-rating]")
+reviews = soup.select_one(".rating__caption")
+
+stock = soup.find(
+    "span",
+    string=lambda text: text and text.strip().lower() == "restocking soon"
+)
+
+image = soup.select_one('meta[property="og:image"]')
+
+product["rating"] = float(rating["data-rating"]) if rating else None
+
+product["reviews"] = (
+    int(reviews.get_text(strip=True).strip("()").replace(",", ""))
+    if reviews else None
+)
+
+product["stock"] = "out-of-stock" if stock else "unknown"
+
+product["image"] = (
+    urljoin(product["url"], image["content"])
+    if image and image.get("content") else None
+)
+
+print(json.dumps(product, indent=4, ensure_ascii=False))
+
+
+rating = soup.select_one(".rating")
+
+stock = soup.find(
+    string=lambda text: text and "restocking soon" in text.lower()
+)
+
+images = soup.select("img")
+
+print("Rating Element:")
+print(rating)
+
+print("Stock Element:")
+print(stock.parent if stock else None)
+
+print("Product Images:")
+
+for image in images[:15]:
+    print(image.get("alt"), image.get("src"))
