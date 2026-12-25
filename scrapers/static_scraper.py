@@ -1,5 +1,6 @@
 from bs4 import BeautifulSoup
 from pathlib import Path
+import json
 
 file_path = Path(__file__).resolve().parent.parent / "data" / "boat.html"
 
@@ -8,11 +9,13 @@ html = file_path.read_text(encoding="utf-8")
 soup = BeautifulSoup(html, "lxml")
 
 selectors = {
-    "Product Name": "p.product-meta__title",
-    "Selling Price": "span.price--highlight",
-    "MRP": "span.price--compare",
-    "Discount": "p.custom-saved-price"
+    "name": "p.product-meta__title",
+    "price": "span.price--highlight",
+    "mrp": "span.price--compare",
+    "discount": "p.custom-saved-price"
 }
+
+product = {}
 
 for field, selector in selectors.items():
     element = soup.select_one(selector)
@@ -20,7 +23,16 @@ for field, selector in selectors.items():
     if element:
         value = element.get_text(strip=True)
         value = value.replace("Regular price", "").replace("Sale price", "").strip()
-    else:
-        value = "Not Found"
 
-    print(f"{field}: {value}")  
+        if field in ["price", "mrp"]:
+            value = float(value.replace("₹", "").replace(",", ""))
+
+        elif field == "discount":
+            value = float(value.split("%")[0])
+
+    else:
+        value = None
+
+    product[field] = value
+
+print(json.dumps(product, indent=4))
