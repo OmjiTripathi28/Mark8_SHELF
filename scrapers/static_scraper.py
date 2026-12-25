@@ -1,6 +1,8 @@
 from bs4 import BeautifulSoup
 from pathlib import Path
 import json
+from datetime import datetime
+
 
 file_path = Path(__file__).resolve().parent.parent / "data" / "boat.html"
 
@@ -34,5 +36,19 @@ for field, selector in selectors.items():
         value = None
 
     product[field] = value
+
+product_info = soup.select_one("div.product__info[data-product-id]")
+
+product["id"] = product_info.get("data-product-id") if product_info else None
+
+product["brand"] = "boAt"
+
+product["marketplace"] = "boAt Official"
+
+product["url"] = "https://www.boat-lifestyle.com/products/rockerz-450"
+
+product["last_updated"] = datetime.fromtimestamp(
+    file_path.stat().st_mtime
+).astimezone().isoformat(timespec="seconds")
 
 print(json.dumps(product, indent=4))
