@@ -282,7 +282,95 @@
 
         <section class="product-table">
 
-        </section>
+    <div class="table-header">
+
+        <div class="table-title">
+            <h3>Product Intelligence</h3>
+            <p>Monitor product performance across marketplaces</p>
+        </div>
+
+        <div class="table-actions">
+
+            <select id="stock-filter" aria-label="Filter by stock status">
+                <option value="all">All Status</option>
+                <option value="in-stock">In Stock</option>
+                <option value="out-of-stock">Out of Stock</option>
+                <option value="unknown">Unknown</option>
+            </select>
+
+            <button class="filter-btn">
+                <i data-lucide="sliders-horizontal"></i>
+                <span>Filters</span>
+            </button>
+
+            <button class="export-btn">
+                <i data-lucide="download"></i>
+                <span>Export CSV</span>
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Product</th>
+                    <th>Brand</th>
+                    <th>Marketplace</th>
+                    <th>MRP</th>
+                    <th>Selling Price</th>
+                    <th>Discount</th>
+                    <th>Rating</th>
+                    <th>Stock Status</th>
+                    <th>Data Quality</th>
+                    <th>Last Updated</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="product-table-body">
+
+                <tr>
+                    <td colspan="11" class="empty-state">
+                        <i data-lucide="database"></i>
+                        <p>No product data available</p>
+                        <span>Run a scraping job to populate the dashboard</span>
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="table-footer">
+
+        <p id="pagination-info">Showing 0 of 0 products</p>
+
+        <div class="pagination">
+
+            <button id="prev-page" aria-label="Previous page" disabled>
+                <i data-lucide="chevron-left"></i>
+            </button>
+
+            <span id="current-page">1</span>
+
+            <button id="next-page" aria-label="Next page" disabled>
+                <i data-lucide="chevron-right"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
 
     </main>
 
