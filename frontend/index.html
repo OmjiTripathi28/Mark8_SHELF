@@ -4,204 +4,284 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Mark8_SHELF | Digital Shelf Intelligence</title>
+
     <link rel="stylesheet" href="style.css">
+
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 </head>
 
 <body>
 
-    
     <aside class="sidebar">
 
-    <div class="logo">
-        <i data-lucide="layers"></i>
-        <h1>Mark8<span>SHELF</span></h1>
-    </div>
-
-    <nav class="sidebar-nav">
-
-        <a href="#" class="nav-item active">
-            <i data-lucide="layout-dashboard"></i>
-            <span>Dashboard</span>
-        </a>
-
-        <a href="#" class="nav-item">
-            <i data-lucide="package"></i>
-            <span>Products</span>
-        </a>
-
-        <a href="#" class="nav-item">
-            <i data-lucide="chart-no-axes-combined"></i>
-            <span>Price Intelligence</span>
-        </a>
-
-        <a href="#" class="nav-item">
-            <i data-lucide="warehouse"></i>
-            <span>Inventory</span>
-        </a>
-
-        <a href="#" class="nav-item">
-            <i data-lucide="shield-check"></i>
-            <span>Data Quality</span>
-        </a>
-
-        <a href="#" class="nav-item">
-            <i data-lucide="activity"></i>
-            <span>Scraper Health</span>
-        </a>
-
-        <a href="#" class="nav-item">
-            <i data-lucide="history"></i>
-            <span>Run History</span>
-        </a>
-
-        <a href="#" class="nav-item">
-            <i data-lucide="settings"></i>
-            <span>Settings</span>
-        </a>
-
-    </nav>
-
-    <div class="sidebar-profile">
-        <div class="avatar">OT</div>
-        <div class="profile-info">
-            <h4>Omji Tripathi</h4>
-            <p>Administrator</p>
-        </div>
-    </div>
-
-</aside>
-
-    
-    <main class="dashboard">
-
-        
-        <header class="topbar">
-
-    <div class="header-left">
-        <button class="menu-btn">
-            <i data-lucide="menu"></i>
-        </button>
-
-        <div class="page-title">
-            <h2>Dashboard</h2>
-            <p>Monitor your digital shelf performance</p>
-        </div>
-    </div>
-
-    <div class="header-right">
-
-        <div class="search-box">
-            <i data-lucide="search"></i>
-            <input type="search" placeholder="Search products, brands...">
+        <div class="logo">
+            <i data-lucide="layers"></i>
+            <h1>Mark8<span>SHELF</span></h1>
         </div>
 
-        <select class="marketplace-filter" aria-label="Select marketplace">
-            <option value="all">All Marketplaces</option>
-            <option value="amazon">Amazon</option>
-            <option value="flipkart">Flipkart</option>
-            <option value="blinkit">Blinkit</option>
-            <option value="zepto">Zepto</option>
-            <option value="croma">Croma</option>
-        </select>
+        <nav class="sidebar-nav">
 
-        <button class="refresh-btn">
-            <i data-lucide="refresh-cw"></i>
-            <span>Refresh Data</span>
-        </button>
+            <a href="#" class="nav-item active">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
 
-        <button class="theme-btn" aria-label="Toggle theme">
-            <i data-lucide="moon"></i>
-        </button>
+            <a href="#" class="nav-item">
+                <i data-lucide="package"></i>
+                <span>Products</span>
+            </a>
 
-        <button class="notification-btn" aria-label="Notifications">
-            <i data-lucide="bell"></i>
-            <span class="notification-badge">0</span>
-        </button>
+            <a href="#" class="nav-item">
+                <i data-lucide="chart-no-axes-combined"></i>
+                <span>Price Intelligence</span>
+            </a>
 
-    </div>
+            <a href="#" class="nav-item">
+                <i data-lucide="warehouse"></i>
+                <span>Inventory</span>
+            </a>
 
-</header>
+            <a href="#" class="nav-item">
+                <i data-lucide="shield-check"></i>
+                <span>Data Quality</span>
+            </a>
 
-        
-        <section class="kpi-cards">
+            <a href="#" class="nav-item">
+                <i data-lucide="activity"></i>
+                <span>Scraper Health</span>
+            </a>
 
-    <article class="kpi-card">
-        <div class="kpi-header">
-            <span>Total Products</span>
-            <i data-lucide="package"></i>
+            <a href="#" class="nav-item">
+                <i data-lucide="history"></i>
+                <span>Run History</span>
+            </a>
+
+            <a href="#" class="nav-item">
+                <i data-lucide="settings"></i>
+                <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-profile">
+
+            <div class="avatar">OT</div>
+
+            <div class="profile-info">
+                <h4>Omji Tripathi</h4>
+                <p>Administrator</p>
+            </div>
+
         </div>
-        <h3 id="total-products">--</h3>
-        <p>Across marketplaces</p>
-    </article>
 
-    <article class="kpi-card">
-        <div class="kpi-header">
-            <span>In Stock</span>
-            <i data-lucide="circle-check"></i>
-        </div>
-        <h3 id="in-stock">--</h3>
-        <p>Available for purchase</p>
-    </article>
-
-    <article class="kpi-card">
-        <div class="kpi-header">
-            <span>Out of Stock</span>
-            <i data-lucide="package-x"></i>
-        </div>
-        <h3 id="out-of-stock">--</h3>
-        <p>Unavailable products</p>
-    </article>
-
-    <article class="kpi-card">
-        <div class="kpi-header">
-            <span>Price Changes</span>
-            <i data-lucide="trending-up-down"></i>
-        </div>
-        <h3 id="price-changes">--</h3>
-        <p>Since previous scan</p>
-    </article>
-
-    <article class="kpi-card">
-        <div class="kpi-header">
-            <span>Data Quality Issues</span>
-            <i data-lucide="shield-alert"></i>
-        </div>
-        <h3 id="data-issues">--</h3>
-        <p>Records requiring review</p>
-    </article>
-
-    <article class="kpi-card">
-        <div class="kpi-header">
-            <span>Scraping Success Rate</span>
-            <i data-lucide="activity"></i>
-        </div>
-        <h3 id="success-rate">--</h3>
-        <p>Latest scraping run</p>
-    </article>
-
-</section>
-
-        
-        <body>
-
-    <aside class="sidebar">
     </aside>
 
     <main class="dashboard">
 
         <header class="topbar">
+
+            <div class="header-left">
+
+                <button class="menu-btn" aria-label="Toggle sidebar">
+                    <i data-lucide="menu"></i>
+                </button>
+
+                <div class="page-title">
+                    <h2>Dashboard</h2>
+                    <p>Monitor your digital shelf performance</p>
+                </div>
+
+            </div>
+
+            <div class="header-right">
+
+                <div class="search-box">
+                    <i data-lucide="search"></i>
+                    <input type="search"
+                        placeholder="Search products, brands..."
+                        aria-label="Search products and brands">
+                </div>
+
+                <select class="marketplace-filter"
+                    aria-label="Select marketplace">
+
+                    <option value="all">All Marketplaces</option>
+                    <option value="amazon">Amazon</option>
+                    <option value="flipkart">Flipkart</option>
+                    <option value="blinkit">Blinkit</option>
+                    <option value="zepto">Zepto</option>
+                    <option value="croma">Croma</option>
+
+                </select>
+
+                <button class="refresh-btn">
+                    <i data-lucide="refresh-cw"></i>
+                    <span>Refresh Data</span>
+                </button>
+
+                <button class="theme-btn" aria-label="Toggle theme">
+                    <i data-lucide="moon"></i>
+                </button>
+
+                <button class="notification-btn"
+                    aria-label="Notifications">
+
+                    <i data-lucide="bell"></i>
+                    <span class="notification-badge">0</span>
+
+                </button>
+
+            </div>
+
         </header>
 
         <section class="kpi-cards">
+
+            <article class="kpi-card">
+
+                <div class="kpi-header">
+                    <span>Total Products</span>
+                    <i data-lucide="package"></i>
+                </div>
+
+                <h3 id="total-products">--</h3>
+                <p>Across marketplaces</p>
+
+            </article>
+
+            <article class="kpi-card">
+
+                <div class="kpi-header">
+                    <span>In Stock</span>
+                    <i data-lucide="circle-check"></i>
+                </div>
+
+                <h3 id="in-stock">--</h3>
+                <p>Available for purchase</p>
+
+            </article>
+
+            <article class="kpi-card">
+
+                <div class="kpi-header">
+                    <span>Out of Stock</span>
+                    <i data-lucide="package-x"></i>
+                </div>
+
+                <h3 id="out-of-stock">--</h3>
+                <p>Unavailable products</p>
+
+            </article>
+
+            <article class="kpi-card">
+
+                <div class="kpi-header">
+                    <span>Price Changes</span>
+                    <i data-lucide="trending-up-down"></i>
+                </div>
+
+                <h3 id="price-changes">--</h3>
+                <p>Since previous scan</p>
+
+            </article>
+
+            <article class="kpi-card">
+
+                <div class="kpi-header">
+                    <span>Data Quality Issues</span>
+                    <i data-lucide="shield-alert"></i>
+                </div>
+
+                <h3 id="data-issues">--</h3>
+                <p>Records requiring review</p>
+
+            </article>
+
+            <article class="kpi-card">
+
+                <div class="kpi-header">
+                    <span>Scraping Success Rate</span>
+                    <i data-lucide="activity"></i>
+                </div>
+
+                <h3 id="success-rate">--</h3>
+                <p>Latest scraping run</p>
+
+            </article>
+
         </section>
 
         <section class="analytics">
+
+            <article class="chart-card">
+
+                <div class="chart-header">
+
+                    <h3>Price Trends</h3>
+
+                    <select id="price-period"
+                        aria-label="Price trend period">
+
+                        <option value="7">Last 7 Days</option>
+                        <option value="30">Last 30 Days</option>
+                        <option value="90">Last 90 Days</option>
+
+                    </select>
+
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="price-trend-chart"></canvas>
+                </div>
+
+            </article>
+
+            <article class="chart-card">
+
+                <div class="chart-header">
+                    <h3>Stock Availability</h3>
+                    <i data-lucide="chart-pie"></i>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="stock-chart"></canvas>
+                </div>
+
+            </article>
+
+            <article class="chart-card">
+
+                <div class="chart-header">
+                    <h3>Marketplace Comparison</h3>
+                    <i data-lucide="chart-column"></i>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="marketplace-chart"></canvas>
+                </div>
+
+            </article>
+
+            <article class="chart-card">
+
+                <div class="chart-header">
+                    <h3>Scraper Performance</h3>
+                    <i data-lucide="activity"></i>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="scraper-chart"></canvas>
+                </div>
+
+            </article>
+
         </section>
 
         <section class="product-table">
+
         </section>
 
     </main>
@@ -210,14 +290,4 @@
 
 </body>
 
-        
-        <section class="product-table">
-
-        </section>
-
-    </main>
-
-    <script src="script.js"></script>
-
-</body>
 </html>
