@@ -1,5 +1,21 @@
 {
-    "products": [],
+    "products": [
+        {
+            "name": "Rockerz 450",
+            "price": 1699.0,
+            "mrp": 3990.0,
+            "discount": 57.0,
+            "id": "2222936031330",
+            "brand": "boAt",
+            "marketplace": "boAt Official",
+            "url": "https://www.boat-lifestyle.com/products/rockerz-450",
+            "last_updated": "2026-12-26T00:24:18+05:30",
+            "rating": 4.8,
+            "reviews": 274,
+            "stock": "out-of-stock",
+            "image": "http://www.boat-lifestyle.com/cdn/shop/products/eb8e0fbd-c412-48b3-9c91-5b49ddf35800.png?v=1673002681"
+        }
+    ],
     "price_history": [],
     "scraping_history": []
 }

@@ -80,21 +80,33 @@ product["image"] = (
 print(json.dumps(product, indent=4, ensure_ascii=False))
 
 
-rating = soup.select_one(".rating")
+output_path = Path(__file__).resolve().parent.parent / "frontend" / "products.json"
 
-stock = soup.find(
-    string=lambda text: text and "restocking soon" in text.lower()
+if output_path.exists() and output_path.stat().st_size > 0:
+    data = json.loads(output_path.read_text(encoding="utf-8"))
+else:
+    data = {
+        "products": [],
+        "price_history": [],
+        "scraping_history": []
+    }
+
+if not product["id"]:
+    raise ValueError("Product ID is missing")
+
+for index, existing_product in enumerate(data["products"]):
+    if (
+        existing_product.get("id") == product["id"]
+        and existing_product.get("marketplace") == product["marketplace"]
+    ):
+        data["products"][index] = product
+        break
+else:
+    data["products"].append(product)
+
+output_path.write_text(
+    json.dumps(data, indent=4, ensure_ascii=False),
+    encoding="utf-8"
 )
 
-images = soup.select("img")
-
-print("Rating Element:")
-print(rating)
-
-print("Stock Element:")
-print(stock.parent if stock else None)
-
-print("Product Images:")
-
-for image in images[:15]:
-    print(image.get("alt"), image.get("src"))
+print("Product saved successfully!")
