@@ -2,10 +2,15 @@ import subprocess
 import sys
 import logging
 import time
+import shutil
+import json
+import tempfile
 from pathlib import Path
 from datetime import datetime
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+DATA_DIR = BASE_DIR / "data"
 
 LOG_DIR = BASE_DIR / "logs"
 
@@ -22,17 +27,6 @@ logging.basicConfig(
     ]
 )
 
-STEPS = [
-    (
-        "Product Extraction",
-        "scrapers/boat_collection_scraper.py"
-    ),
-    (
-        "Price History and Monitoring",
-        "backend/history_tracker.py"
-    )
-]
-
 
 def run_step(name, script):
     logging.info("Starting: %s", name)
@@ -40,7 +34,7 @@ def run_step(name, script):
     start = time.perf_counter()
 
     result = subprocess.run(
-        [sys.executable, "-X", "utf8", str(BASE_DIR / script)],
+        [sys.executable, "-X", "utf8", str(script)],
         cwd=BASE_DIR,
         capture_output=True,
         encoding="utf-8",
@@ -53,10 +47,14 @@ def run_step(name, script):
         logging.error("%s", result.stderr)
         raise RuntimeError(f"{name} failed")
 
-    logging.info("%s", result.stdout.strip())
+    if result.stderr:
+        logging.info("%s", result.stderr.strip())
+
+    if result.stdout:
+        logging.info("%s", result.stdout.strip()[-500:])
 
     logging.info(
-        "Completed: %s | Duration: %.2f seconds",
+        "Completed: %s | %.2f seconds",
         name,
         duration
     )
@@ -66,12 +64,101 @@ def run_pipeline():
     start = time.perf_counter()
 
     logging.info("=" * 50)
-    logging.info("MARK8 SHELF PIPELINE STARTED")
-    logging.info("Run time: %s", datetime.now())
+    logging.info("MARK8 SHELF AUTOMATED PIPELINE")
+    logging.info("Started: %s", datetime.now())
 
     try:
-        for name, script in STEPS:
-            run_step(name, script)
+        new_html = DATA_DIR / "boat_collection_new.html"
+
+        if not new_html.exists():
+            run_step(
+                "Live Collection Download",
+                BASE_DIR / "scrapers" / "collection_downloader.py"
+            )
+
+        if not new_html.exists():
+            raise FileNotFoundError("New collection unavailable")
+
+        with tempfile.TemporaryDirectory(dir=DATA_DIR) as temp:
+
+            stage = Path(temp)
+
+            for folder in ["data", "backend", "scrapers"]:
+                (stage / folder).mkdir()
+
+            shutil.copy2(
+                new_html,
+                stage / "data" / "boat_collection.html"
+            )
+
+            for script in [
+                "scrapers/boat_collection_scraper.py",
+                "backend/history_tracker.py"
+            ]:
+                shutil.copy2(BASE_DIR / script, stage / script)
+
+            history = DATA_DIR / "boat_dashboard.json"
+
+            if history.exists():
+                shutil.copy2(
+                    history,
+                    stage / "data" / "boat_dashboard.json"
+                )
+
+            run_step(
+                "Product Extraction",
+                stage / "scrapers" / "boat_collection_scraper.py"
+            )
+
+            product_file = stage / "data" / "boat_products.json"
+
+            products = json.loads(
+                product_file.read_text(encoding="utf-8")
+            )
+
+            if not products:
+                raise ValueError("No products extracted")
+
+            if any(
+                not p.get("name")
+                or p.get("price") is None
+                or p["price"] <= 0
+                for p in products
+            ):
+                raise ValueError("Invalid product data detected")
+
+            logging.info("Validated products: %s", len(products))
+
+            run_step(
+                "Price History and Monitoring",
+                stage / "backend" / "history_tracker.py"
+            )
+
+            dashboard_file = stage / "data" / "boat_dashboard.json"
+
+            dashboard = json.loads(
+                dashboard_file.read_text(encoding="utf-8")
+            )
+
+            for filename in [
+                "boat_collection.html",
+                "boat_products.json",
+                "boat_dashboard.json"
+            ]:
+                source = stage / "data" / filename
+                source.replace(DATA_DIR / filename)
+
+            new_html.unlink()
+
+            logging.info(
+                "Total snapshots: %s",
+                len(dashboard["snapshots"])
+            )
+
+            logging.info(
+                "Price history records: %s",
+                len(dashboard["price_history"])
+            )
 
         logging.info("PIPELINE COMPLETED SUCCESSFULLY")
 
@@ -80,11 +167,9 @@ def run_pipeline():
         raise
 
     finally:
-        duration = time.perf_counter() - start
-
         logging.info(
             "Total execution time: %.2f seconds",
-            duration
+            time.perf_counter() - start
         )
 
         logging.info("=" * 50)
