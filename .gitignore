@@ -230,3 +230,8 @@ data/raw_products.json
 data/variants.json
 
 data/cleaned_products.csv
+
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
