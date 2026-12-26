@@ -223,8 +223,17 @@ navItems.forEach((item) => {
 
         const selector = navigationSections[sectionName];
 
+                if (sectionName === "Run History") {
+            showRunHistory();
+            return;
+        }
+
+        if (sectionName === "Settings") {
+            showSettings();
+            return;
+        }
+
         if (!selector) {
-            showToast(`${sectionName} will be available in a future update.`);
             return;
         }
 
@@ -1896,4 +1905,198 @@ if (isAdafruit) {
 
 } else {
     initializeDashboard();
+}
+
+function createDashboardDialog(title) {
+    const dialog = document.createElement("dialog");
+
+    dialog.className = "dashboard-dialog";
+
+    const header = document.createElement("div");
+
+    header.className = "dialog-header";
+
+    const heading = document.createElement("h2");
+
+    heading.textContent = title;
+
+    const closeButton = document.createElement("button");
+
+    closeButton.className = "dialog-close";
+    closeButton.textContent = "×";
+    closeButton.setAttribute("aria-label", "Close");
+
+    closeButton.addEventListener("click", () => {
+        dialog.close();
+    });
+
+    header.append(heading, closeButton);
+
+    dialog.appendChild(header);
+
+    dialog.addEventListener("close", () => {
+        dialog.remove();
+    });
+
+    document.body.appendChild(dialog);
+
+    return dialog;
+}
+
+
+function showRunHistory() {
+    const dialog = createDashboardDialog("Run History");
+
+    const description = document.createElement("p");
+
+    description.className = "dialog-description";
+
+    description.textContent = isAdafruit
+        ? "Run history is unavailable for Adafruit."
+        : "Historical extraction results for boAt.";
+
+    dialog.appendChild(description);
+
+    if (isAdafruit || scrapingHistory.length === 0) {
+        dialog.showModal();
+        return;
+    }
+
+    const wrapper = document.createElement("div");
+
+    wrapper.className = "history-wrapper";
+
+    const table = document.createElement("table");
+
+    table.className = "history-table";
+
+    const header = table.createTHead().insertRow();
+
+    const headings = [
+        "Date",
+        "Successful",
+        "Failed",
+        "Success Rate",
+        "Status"
+    ];
+
+    headings.forEach(text => {
+        const th = document.createElement("th");
+        th.textContent = text;
+        header.appendChild(th);
+    });
+
+    const tbody = table.createTBody();
+
+    const runs = [...scrapingHistory].sort(
+        (a, b) => new Date(b.date) - new Date(a.date)
+    );
+
+    runs.forEach(run => {
+        const row = tbody.insertRow();
+
+        const successful = Number(run.successful);
+        const failed = Number(run.failed);
+
+        const total = successful + failed;
+
+        const rate = total
+            ? ((successful / total) * 100).toFixed(1) + "%"
+            : "--";
+
+        const values = [
+            formatDate(run.date),
+            successful,
+            failed,
+            rate,
+            total === 0
+                ? "No Data"
+                : failed === 0
+                ? "Success"
+                : successful === 0
+                ? "Failed"
+                : "Partial"
+        ];
+
+        values.forEach((value, index) => {
+            const cell = row.insertCell();
+
+            cell.textContent = value;
+
+            if (index === 4) {
+                cell.style.color =
+                    total === 0
+                        ? "var(--text-secondary)"
+                        : failed === 0
+                        ? "var(--success)"
+                        : "var(--danger)";
+
+                cell.style.fontWeight = "600";
+            }
+        });
+    });
+
+    wrapper.appendChild(table);
+    dialog.appendChild(wrapper);
+
+    dialog.showModal();
+}
+
+
+function showSettings() {
+    const dialog = createDashboardDialog("Settings");
+
+    const description = document.createElement("p");
+
+    description.className = "dialog-description";
+    description.textContent = "Manage dashboard preferences.";
+
+    dialog.appendChild(description);
+
+    const themeRow = document.createElement("div");
+
+    themeRow.className = "settings-row";
+
+    const label = document.createElement("span");
+
+    label.textContent = "Dark Mode";
+
+    const toggle = document.createElement("input");
+
+    toggle.type = "checkbox";
+    toggle.checked = body.classList.contains("dark-mode");
+    toggle.setAttribute("aria-label", "Dark Mode");
+
+    toggle.addEventListener("change", () => {
+        themeBtn.click();
+    });
+
+    themeRow.append(label, toggle);
+
+    dialog.appendChild(themeRow);
+
+    const settings = [
+        ["Active Source", isAdafruit ? "Adafruit" : "boAt"],
+        ["Currency", isAdafruit ? "USD" : "INR"],
+        ["Products Per Page", productsPerPage],
+        ["Data Storage", isAdafruit ? "SQLite" : "JSON"]
+    ];
+
+    settings.forEach(([key, value]) => {
+        const row = document.createElement("div");
+
+        row.className = "settings-row";
+
+        const name = document.createElement("span");
+        const detail = document.createElement("strong");
+
+        name.textContent = key;
+        detail.textContent = value;
+
+        row.append(name, detail);
+
+        dialog.appendChild(row);
+    });
+
+    dialog.showModal();
 }
