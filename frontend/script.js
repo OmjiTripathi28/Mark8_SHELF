@@ -1546,4 +1546,354 @@ function initializeDashboard() {
     loadProducts();
 }
 
-initializeDashboard();
+const API_URL = "http://127.0.0.1:8000/products";
+
+const isAdafruit =
+    new URLSearchParams(window.location.search)
+        .get("source") === "adafruit";
+
+const usdFormatter = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD"
+});
+
+let apiTotal = 0;
+let apiRecords = [];
+let apiSummary = null;
+let requestNumber = 0;
+let searchTimer;
+
+function formatUSD(value) {
+    return value == null ? "--" : usdFormatter.format(value);
+}
+
+function setText(id, value) {
+    document.getElementById(id).textContent = value;
+}
+
+function renderAPICharts(data) {
+    const counts = data.stock_counts;
+
+    if (!data.total) {
+        showEmptyChart("stock-chart", "No inventory data available");
+        showEmptyChart("marketplace-chart", "No products available");
+        return;
+    }
+
+    createChart(
+        "stock-chart",
+        "doughnut",
+        Object.keys(counts),
+        [{
+            data: Object.values(counts),
+            backgroundColor: [
+                "#10b981",
+                "#ef4444",
+                "#64748b",
+                "#6366f1",
+                "#f59e0b"
+            ],
+            borderWidth: 0
+        }]
+    );
+
+    createChart(
+        "marketplace-chart",
+        "bar",
+        ["Adafruit"],
+        [{
+            label: "Products",
+            data: [data.total],
+            backgroundColor: "#6366f1",
+            borderRadius: 6
+        }]
+    );
+}
+
+function renderAPIProducts(records) {
+    tableBody.replaceChildren();
+
+    if (!records.length) {
+        const row = document.createElement("tr");
+        const cell = createCell("No matching products found");
+        cell.colSpan = 11;
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+        return;
+    }
+
+    records.forEach(product => {
+        const row = document.createElement("tr");
+
+        const stockCell = createCell(product.stock_status);
+
+        stockCell.style.color =
+            product.stock_status === "In Stock"
+                ? "#10b981"
+                : product.stock_status === "Zero Inventory"
+                ? "#ef4444"
+                : "#64748b";
+
+        const qualityCell = createCell(
+            product.needs_review ? "Review" : "Good"
+        );
+
+        qualityCell.style.color =
+            product.needs_review ? "#f59e0b" : "#10b981";
+
+        row.append(
+            createProductCell(product),
+            createCell(product.manufacturer || "Unknown"),
+            createCell("Adafruit"),
+            createCell(formatUSD(product.regular_price)),
+            createCell(formatUSD(product.selling_price)),
+            createCell(
+                product.discount_percentage == null
+                    ? "--"
+                    : `${product.discount_percentage}%`
+            ),
+            createCell("--"),
+            stockCell,
+            qualityCell,
+            createCell("--"),
+            createActionCell(product)
+        );
+
+        tableBody.appendChild(row);
+    });
+
+    initializeIcons();
+}
+
+function updateAPIPagination() {
+    const start = apiTotal
+        ? (currentPage - 1) * productsPerPage + 1
+        : 0;
+
+    const end = Math.min(
+        currentPage * productsPerPage,
+        apiTotal
+    );
+
+    paginationInfo.textContent =
+        `Showing ${start}-${end} of ${apiTotal} products`;
+
+    currentPageElement.textContent = currentPage;
+
+    prevPageBtn.disabled = currentPage <= 1;
+
+    nextPageBtn.disabled =
+        currentPage * productsPerPage >= apiTotal;
+}
+
+async function loadAPIProducts(page = 1) {
+    const request = ++requestNumber;
+
+    const params = new URLSearchParams({
+        page,
+        limit: productsPerPage,
+        q: searchInput.value.trim(),
+        stock: stockFilter.value
+    });
+
+    refreshBtn.disabled = true;
+    prevPageBtn.disabled = true;
+    nextPageBtn.disabled = true;
+
+    try {
+        const response = await fetch(`${API_URL}?${params}`);
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (request !== requestNumber) return;
+
+        if (!data.stock_counts || !Array.isArray(data.products)) {
+            throw new Error("Unexpected API response");
+        }
+
+        currentPage = data.page;
+        apiTotal = data.total;
+        apiRecords = data.products;
+        apiSummary = data;
+
+        setText("total-products", data.total.toLocaleString("en-US"));
+        setText("in-stock", data.stock_counts["In Stock"]);
+        setText("out-of-stock", data.stock_counts["Zero Inventory"]);
+        setText("data-issues", data.issues);
+        setText("price-changes", "--");
+        setText("success-rate", "--");
+
+        renderAPIProducts(apiRecords);
+        renderAPICharts(data);
+
+    } catch (error) {
+        if (request !== requestNumber) return;
+
+        console.error(error);
+
+        showToast(
+            "Unable to load products. Check FastAPI server.",
+            "error"
+        );
+
+    } finally {
+        if (request === requestNumber) {
+            refreshBtn.disabled = false;
+            updateAPIPagination();
+        }
+    }
+}
+
+function bindAPIEvent(element, eventName, callback) {
+    element.addEventListener(eventName, event => {
+        event.stopImmediatePropagation();
+        callback();
+    }, true);
+}
+
+function exportAPIPage() {
+    const rows = [
+        [
+            "ID",
+            "Name",
+            "Manufacturer",
+            "Regular Price USD",
+            "Selling Price USD",
+            "Discount",
+            "Stock"
+        ],
+        ...apiRecords.map(product => [
+            product.id,
+            product.name,
+            product.manufacturer,
+            product.regular_price,
+            product.selling_price,
+            product.discount_percentage,
+            product.stock_status
+        ])
+    ];
+
+    const csv = rows.map(row =>
+        row.map(escapeCSV).join(",")
+    ).join("\n");
+
+    const blob = new Blob([csv], {
+        type: "text/csv;charset=utf-8"
+    });
+
+    const link = document.createElement("a");
+
+    link.href = URL.createObjectURL(blob);
+    link.download = `adafruit-page-${currentPage}.csv`;
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+marketplaceFilter.replaceChildren(
+    new Option("boAt · INR", "all"),
+    new Option("Adafruit · USD", "adafruit")
+);
+
+marketplaceFilter.value = isAdafruit ? "adafruit" : "all";
+
+bindAPIEvent(marketplaceFilter, "change", () => {
+    const url = new URL(window.location.href);
+
+    if (marketplaceFilter.value === "adafruit") {
+        url.searchParams.set("source", "adafruit");
+    } else {
+        url.searchParams.delete("source");
+    }
+
+    window.location.href = url.href;
+});
+
+if (isAdafruit) {
+    initializeIcons();
+    loadTheme();
+    updateSidebarAccessibility();
+
+    notificationBadge.style.display = "none";
+
+    stockFilter.replaceChildren(
+        new Option("All Status", "all"),
+        new Option("In Stock", "In Stock"),
+        new Option("Zero Inventory", "Zero Inventory"),
+        new Option("Discontinued", "Discontinued"),
+        new Option("Coming Soon", "Coming Soon"),
+        new Option("Unknown", "Unknown")
+    );
+
+    const stockCard = document
+        .getElementById("out-of-stock")
+        .closest(".kpi-card");
+
+    stockCard.querySelector(".kpi-header span").textContent =
+        "Zero Inventory";
+
+    stockCard.querySelector("p").textContent =
+        "Products with zero inventory";
+
+    const headers = document.querySelectorAll(".product-table th");
+
+    if (headers.length >= 4) {
+        headers[3].textContent = "Regular Price";
+    }
+
+    exportBtn.title = "Export current page";
+
+    bindAPIEvent(prevPageBtn, "click", () => {
+        if (currentPage > 1) {
+            loadAPIProducts(currentPage - 1);
+        }
+    });
+
+    bindAPIEvent(nextPageBtn, "click", () => {
+        if (currentPage * productsPerPage < apiTotal) {
+            loadAPIProducts(currentPage + 1);
+        }
+    });
+
+    bindAPIEvent(searchInput, "input", () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => loadAPIProducts(1), 350);
+    });
+
+    bindAPIEvent(stockFilter, "change", () => {
+        loadAPIProducts(1);
+    });
+
+    bindAPIEvent(refreshBtn, "click", () => {
+        loadAPIProducts(currentPage);
+    });
+
+    bindAPIEvent(filterBtn, "click", () => {
+        searchInput.value = "";
+        stockFilter.value = "all";
+        loadAPIProducts(1);
+    });
+
+    bindAPIEvent(exportBtn, "click", exportAPIPage);
+
+    bindAPIEvent(notificationBtn, "click", () => {
+        if (apiSummary) {
+            showToast(`${apiSummary.issues} records require review.`);
+        }
+    });
+
+    themeBtn.addEventListener("click", () => {
+        if (apiSummary) renderAPICharts(apiSummary);
+    });
+
+    renderPriceChart();
+    renderScraperChart();
+    loadAPIProducts();
+
+} else {
+    initializeDashboard();
+}
