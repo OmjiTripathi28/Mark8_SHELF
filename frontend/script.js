@@ -223,7 +223,10 @@ navItems.forEach((item) => {
 
         const selector = navigationSections[sectionName];
 
-                if (sectionName === "Run History") {
+                        if (sectionName === "Data Quality") {
+            showDataQuality();
+            return;
+        } {
             showRunHistory();
             return;
         }
@@ -2097,6 +2100,107 @@ function showSettings() {
 
         dialog.appendChild(row);
     });
+
+    dialog.showModal();
+}
+
+function showDataQuality() {
+    const dialog = createDashboardDialog("Data Quality Report");
+
+    const description = document.createElement("p");
+
+    description.className = "dialog-description";
+
+    const records = isAdafruit
+        ? apiRecords
+        : filteredProducts;
+
+    const flaggedProducts = [];
+
+    records.forEach(product => {
+        let issues = [];
+
+        if (isAdafruit) {
+            if (product.selling_price == null ||
+                product.selling_price <= 0) {
+                issues.push("Invalid selling price");
+            }
+
+            if (product.regular_price == null ||
+                product.regular_price <= 0) {
+                issues.push("Invalid regular price");
+            }
+
+            if (product.stock_status === "Unknown") {
+                issues.push("Unknown stock status");
+            }
+        } else {
+            issues = getQualityIssues(product);
+        }
+
+        if (issues.length > 0) {
+            flaggedProducts.push({
+                name: product.name,
+                id: product.id,
+                issues: issues
+            });
+        }
+    });
+
+    description.textContent =
+        `${flaggedProducts.length} of ${records.length} products require review.`
+        + (isAdafruit ? " Current page only." : " Current selection.");
+
+    dialog.appendChild(description);
+
+    if (flaggedProducts.length === 0) {
+        const message = document.createElement("p");
+
+        message.textContent = "No data quality issues detected.";
+        message.style.color = "var(--success)";
+
+        dialog.appendChild(message);
+        dialog.showModal();
+
+        return;
+    }
+
+    const wrapper = document.createElement("div");
+
+    wrapper.className = "history-wrapper";
+
+    const table = document.createElement("table");
+
+    table.className = "history-table";
+
+    const header = table.createTHead().insertRow();
+
+    ["Product", "Issue", "Status"].forEach(text => {
+        const th = document.createElement("th");
+
+        th.textContent = text;
+
+        header.appendChild(th);
+    });
+
+    const tbody = table.createTBody();
+
+    flaggedProducts.forEach(product => {
+        const row = tbody.insertRow();
+
+        row.insertCell().textContent = product.name;
+        row.insertCell().textContent = product.issues.join(", ");
+
+        const status = row.insertCell();
+
+        status.textContent = "Review";
+        status.style.color = "var(--warning)";
+        status.style.fontWeight = "600";
+    });
+
+    wrapper.appendChild(table);
+
+    dialog.appendChild(wrapper);
 
     dialog.showModal();
 }
