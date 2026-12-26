@@ -1,0 +1,55 @@
+name: Deploy Mark8 SHELF Dashboard
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Run automated tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Prepare dashboard
+        run: |
+          mkdir -p public/frontend
+          mkdir -p public/data
+          cp frontend/index.html public/frontend/
+          cp frontend/style.css public/frontend/
+          cp frontend/script.js public/frontend/
+          cp data/boat_dashboard.json public/data/
+          echo '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=frontend/index.html"><title>Mark8 SHELF</title></head><body><a href="frontend/index.html">Open Dashboard</a></body></html>' > public/index.html
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
+        

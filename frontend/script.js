@@ -1560,7 +1560,10 @@ function initializeDashboard() {
 
 const API_URL = "http://127.0.0.1:8000/products";
 
+const isPublicDemo = window.location.hostname.endsWith(".github.io");
+
 const isAdafruit =
+    !isPublicDemo &&
     new URLSearchParams(window.location.search)
         .get("source") === "adafruit";
 
@@ -1807,9 +1810,19 @@ function exportAPIPage() {
 }
 
 marketplaceFilter.replaceChildren(
-    new Option("boAt · INR", "all"),
-    new Option("Adafruit · USD", "adafruit")
+    new Option("boAt · INR", "all")
 );
+
+if (!isPublicDemo) {
+    marketplaceFilter.add(
+        new Option("Adafruit · USD", "adafruit")
+    );
+}
+
+if (isPublicDemo) {
+    document.querySelector(".page-title p").textContent =
+        "Independent portfolio demo · boAt product snapshot";
+}
 
 marketplaceFilter.value = isAdafruit ? "adafruit" : "all";
 
