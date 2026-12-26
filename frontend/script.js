@@ -24,7 +24,7 @@ const pricePeriod = document.getElementById("price-period");
 
 const navItems = document.querySelectorAll(".nav-item");
 
-const DATA_URL = "./products.json";
+const DATA_URL = "../data/boat_products.json";
 
 let products = [];
 let filteredProducts = [];
